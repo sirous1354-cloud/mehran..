@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+<meta charset="UTF-8">
+<title>🎌 Anime Shop</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+  margin:0;
+  font-family:sans-serif;
+  direction:rtl;
+  background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+  color:white;
+  transition:.4s;
+}
+body.light{background:#f4f4f4;color:#000}
+header{
+  display:flex;justify-content:space-between;
+  align-items:center;
+  padding:15px;
+  background:rgba(0,0,0,.4)
+}
+nav a,nav button{
+  margin:0 5px;
+  color:white;
+  background:none;
+  border:none;
+  cursor:pointer;
+  font-size:14px;
+}
+.tools{
+  padding:15px;
+  text-align:center;
+}
+.products{
+  display:flex;
+  flex-wrap:wrap;
+  gap:20px;
+  justify-content:center;
+  padding:20px;
+}
+.card{
+  width:250px;
+  background:rgba(255,255,255,.15);
+  backdrop-filter:blur(10px);
+  border-radius:18px;
+  padding:15px;
+  text-align:center;
+  transition:.4s;
+}
+.card:hover{transform:scale(1.08)}
+.card img{
+  width:100%;
+  border-radius:12px;
+}
+button,input,select{
+  padding:8px;
+  border-radius:12px;
+  border:none;
+  margin:5px;
+}
+footer{
+  text-align:center;
+  opacity:.7;
+  padding:15px;
+}
+.page{display:none}
+.page.active{display:block}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1 id="title">🎌 Anime Shop</h1>
+  <nav>
+    <button onclick="showPage('shop')">🏠 فروشگاه</button>
+    <button onclick="showPage('cart')">🛒 سبد (<span id="count">0</span>)</button>
+    <button onclick="toggleTheme()">🌙</button>
+    <button onclick="setLang('fa')">FA</button>
+    <button onclick="setLang('en')">EN</button>
+  </nav>
+</header>
+
+<!-- SHOP -->
+<div id="shop" class="page active">
+  <div class="tools">
+    <input id="search" placeholder="🔍 جستجو">
+    <select id="filter">
+      <option value="all">همه</option>
+      <option value="Naruto">Naruto</option>
+      <option value="AOT">Attack on Titan</option>
+      <option value="Demon">Demon Slayer</option>
+      <option value="OnePiece">One Piece</option>
+    </select>
+  </div>
+  <section id="products" class="products"></section>
+</div>
+
+<!-- CART -->
+<div id="cart" class="page">
+  <h2 style="text-align:center">🛒 سبد خرید</h2>
+  <div id="cartItems" style="text-align:center"></div>
+  <div style="text-align:center">
+    <button onclick="pay()">💳 پرداخت (دمو)</button>
+    <p id="msg"></p>
+  </div>
+</div>
+
+<footer>© 2025 Anime Shop</footer>
+
+<script>
+let products = [
+  {id:1,name:"فیگور Naruto",price:1800000,anime:"Naruto"},
+  {id:2,name:"هودی Attack on Titan",price:1450000,anime:"AOT"},
+  {id:3,name:"پوستر Demon Slayer",price:420000,anime:"Demon"},
+  {id:4,name:"گردنبند One Piece",price:390000,anime:"OnePiece"},
+];
+
+let cart = [];
+let favs = [];
+
+const container = document.getElementById("products");
+const count = document.getElementById("count");
+const search = document.getElementById("search");
+const filter = document.getElementById("filter");
+
+function render(list){
+  container.innerHTML="";
+  list.forEach(p=>{
+    container.innerHTML+=`
+    <div class="card">
+      <img src="https://picsum.photos/300/200?${p.id}">
+      <h3>${p.name}</h3>
+      <p>${p.price.toLocaleString()} تومان</p>
+      <button onclick="add(${p.id})">افزودن</button>
+      <button onclick="fav(${p.id})">⭐</button>
+    </div>`;
+  });
+}
+render(products);
+
+search.addEventListener("input",()=>{
+  render(products.filter(p=>p.name.includes(search.value)));
+});
+filter.addEventListener("change",()=>{
+  render(filter.value==="all"
+    ? products
+    : products.filter(p=>p.anime===filter.value));
+});
+
+function add(id){
+  cart.push(id);
+  count.innerText = cart.length;
+}
+
+function fav(id){
+  if(!favs.includes(id)) favs.push(id);
+  alert("⭐ به علاقه‌مندی‌ها اضافه شد");
+}
+
+function showPage(p){
+  document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
+  document.getElementById(p).classList.add("active");
+  if(p==="cart") renderCart();
+}
+
+function renderCart(){
+  const box = document.getElementById("cartItems");
+  box.innerHTML="";
+  let sum=0;
+  cart.forEach(id=>{
+    const p = products.find(x=>x.id===id);
+    sum+=p.price;
+    box.innerHTML+=`<p>${p.name} - ${p.price.toLocaleString()} تومان</p>`;
+  });
+  box.innerHTML+=`<hr>جمع کل: ${sum.toLocaleString()} تومان`;
+}
+
+function pay(){
+  cart=[];
+  count.innerText=0;
+  document.getElementById("msg").innerText="✅ پرداخت دمو انجام شد";
+}
+
+function toggleTheme(){
+  document.body.classList.toggle("light");
+}
+
+function setLang(l){
+  document.getElementById("title").innerText =
+    l==="fa" ? "🎌 فروشگاه انیمه" : "🎌 Anime Shop";
+}
+</script>
+
+</body>
+</html>
